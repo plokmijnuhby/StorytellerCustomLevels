@@ -41,7 +41,7 @@ internal class LevelPage_ComputeLayout
         Transform subgoalAnchor;
         int rows = (int)Math.Sqrt(frames);
         bool inSquare = frames == rows * rows;
-        if (rows % 2 == 1 && (frames - 1) / rows > rows)
+        if (rows > 1 && rows % 2 == 1 && (frames - 1) / rows > rows)
         {
             rows++;
             inSquare = true;
