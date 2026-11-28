@@ -77,7 +77,7 @@ internal class Campaign_LoadCampaign
         for (int chapterId = 0; chapterId < chapters.Length; chapterId++)
         {
             var chapter = chapters[chapterId];
-            var files = Directory.GetFiles(chapter, "*.txt");
+            var files = Directory.GetFiles(chapter, "*.lvl");
             files.Sort(Compare);
             if (files.Length > 9)
             {
