@@ -92,13 +92,13 @@ internal class Campaign_LoadCampaign
                 "CHAPTER_LOCKED",
                 chapter_name
             );
-            int levelId = chapterId * 9 + 1;
+            var levelId = (LevelID)(chapterId * 9 + 1);
             foreach (string file in files)
             {
-                LevelUtils.filePaths.Add(file);
-                LevelUtils.goalInfos.Add([]);
-                LevelUtils.musicSources.Add(default);
-                LevelUtils.LoadLevel((LevelID)levelId, file);
+                LevelUtils.filePaths[levelId] = file;
+                LevelUtils.goalInfos[levelId] = [];
+                LevelUtils.musicSources[levelId] = default;
+                LevelUtils.LoadLevel(levelId, file);
                 string name = SplitWhitespace(file, true).Last();
                 Campaign.AddLevel(name.Replace('_', ' '), (LevelID)levelId++);
             }

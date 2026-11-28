@@ -21,6 +21,14 @@ class Storyteller_GoToPage
 {
     static bool Prefix(Storyteller __instance, int pageIndex)
     {
+        if (__instance.currentPage.pageType != PageType.Level)
+        {
+            Campaign.LoadCampaign();
+            __instance.pages.Clear();
+            __instance.LoadBookPages();
+            __instance.SaveCurrentSlot();
+        }
+
         if (__instance.savegameCache.totalDevilLevels != 0)
         {
             return true;

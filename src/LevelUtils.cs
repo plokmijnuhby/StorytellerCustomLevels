@@ -12,11 +12,11 @@ internal class LevelUtils
 
     static int currentSubgoals = 0;
     static int currentDevilGoals = 0;
-    public static List<(LevelID, bool)> musicSources = [default];
+    public static Dictionary<LevelID, (LevelID, bool)> musicSources = [];
 
     static LevelSpec curlevel;
-    public static List<Dictionary<string, Goal>> goalInfos = [null];
-    public static readonly List<string> filePaths = [null];
+    public static Dictionary<LevelID, Dictionary<string, Goal>> goalInfos = [];
+    public static readonly Dictionary<LevelID, string> filePaths = [];
     static T GetEnum<T>(string name) where T : struct
     {
         if (Enum.TryParse(name, true, out T result))
@@ -35,7 +35,7 @@ internal class LevelUtils
             bool isLevel = Enum.TryParse(id["music_".Length..], true, out LevelID levelID);
             if (isLevel)
             {
-                var (newLevelID, isDevil) = musicSources[(int)levelID];
+                var (newLevelID, isDevil) = musicSources[levelID];
                 if (newLevelID == LevelID.Invalid) { return null; }
                 string result = "music_" + newLevelID.ToString().ToLowerInvariant();
                 if (isDevil)
@@ -136,7 +136,7 @@ internal class LevelUtils
         };
 
         var goal = new Goal(CustomGoalType.All);
-        goalInfos[(int)curlevel.id][internalName] = goal;
+        goalInfos[curlevel.id][internalName] = goal;
         return goal;
     }
     static int AddGoal(string[] lines, int start, GoalType goalType, bool isDevil = false)
@@ -189,7 +189,7 @@ internal class LevelUtils
                 SetWitchStartsHot();
                 return start;
             case "Music":
-                musicSources[(int)curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
+                musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
                 return start;
             default:
                 throw new InvalidOperationException("Unknown command: " + line[0]);
@@ -214,7 +214,7 @@ internal class LevelUtils
             }
         }
 
-        foreach (var (goalId, goal) in goalInfos[(int)spec.id])
+        foreach (var (goalId, goal) in goalInfos[spec.id])
         {
             if (goal.CheckGoal(spec, story, 0) != -1)
             {
@@ -241,13 +241,12 @@ internal class LevelUtils
             }
         }
         catch (IOException) { }
-        int curId = (int)id;
         Campaign.Begin(id, LevelType.Regular, 3);
         curlevel = Campaign.curlevel;
         currentSubgoals = 0;
         currentDevilGoals = 0;
-        goalInfos[curId].Clear();
-        musicSources[curId] = default;
+        goalInfos[id] = [];
+        musicSources[id] = default;
 
         try
         {

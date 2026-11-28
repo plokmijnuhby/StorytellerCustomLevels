@@ -4,15 +4,6 @@ using UnityEngine;
 
 namespace CustomLevels.hooks;
 
-[HarmonyPatch(typeof(LevelPage), nameof(LevelPage.LoadLevel))]
-internal class LevelPage_LoadLevel
-{
-    static void Prefix(LevelID id)
-    {
-        LevelUtils.LoadLevel(id, LevelUtils.filePaths[(int)id]);
-    }
-}
-
 [HarmonyPatch(typeof(LevelPage), nameof(LevelPage.SimulateStory))]
 internal class LevelPage_SimulateStory
 {
