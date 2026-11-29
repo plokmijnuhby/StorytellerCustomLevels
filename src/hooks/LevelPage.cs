@@ -103,7 +103,7 @@ internal class LevelPage_ComputeLayout
             __result.mainGoalAnchorPostSubgoalReveal = __result.mainGoalAnchor;
         }
         __result.actorsScale = frames < 4 ? 1.1f : 1.06f;
-        __result.supportedSettingSuffixes = new string[] { settingIdSuffix, "wide3", "wide6" };
+        __result.supportedSettingSuffixes = new string[] { settingIdSuffix, "wide6", "wide3" };
         __result.settingPlaceholder = ResourceLoader.GetSprite("set_placeholder_" + settingIdSuffix);
         __result.shadowSprite = ResourceLoader.GetSprite("set_framecontainer_shadow_" + settingIdSuffix);
         __result.extrusionSprite = ResourceLoader.GetSprite("set_extrude_" + settingIdSuffix);
@@ -117,7 +117,8 @@ internal class LevelPage_ComputeLayout
         __result.borderSprites = new string[frames];
         var bounds = __result.settingPlaceholder.bounds;
         Vector3 extents = bounds.extents * __result.framesContainerScale;
-        bounds.extents = extents * 2;
+        extents.z = 0;
+        bounds.extents = extents;
         Vector3 framesAnchorPos = __result.framesAnchor.position;
         float yOffset = rows * (extents.y + 0.01f) - 0.01f + framesAnchorPos.y;
         int currentFrame = 0;
