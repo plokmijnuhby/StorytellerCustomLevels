@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Il2CppInterop.Runtime;
+using System;
 using System.Collections.Generic;
 
 namespace CustomLevels;
@@ -17,41 +18,56 @@ internal enum CustomGoalType
 internal class Goal
 {
     public CustomGoalType type;
-    public ET eventType;
-    public ActorId source;
-    public ActorId target;
+    public Event storyEvent;
     public List<Goal> children = new();
 
     public Goal(CustomGoalType type)
     {
         this.type = type;
     }
-
+    bool CheckObject(Il2CppSystem.Object o, Il2CppSystem.Object check)
+    {
+        var type = o.GetIl2CppType();
+        if (type.IsEnum || type.IsPrimitive)
+        {
+            var def = Il2CppSystem.Activator.CreateInstance(type);
+            return Il2CppSystem.Object.Equals(check, def) || Il2CppSystem.Object.Equals(check, o);
+        }
+        foreach (var field in type.GetFields())
+        {
+            if (field.Name == "frame" && Il2CppType.Of<Event>().Equals(type))
+            {
+                continue;
+            }
+            if (!CheckObject(field.GetValue(o), field.GetValue(check)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    int FindEvent(Story story, int start)
+    {
+        for (int i = start; i < story.events.Count; i++)
+        {
+            if (CheckObject(story.events[i], storyEvent))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
     public int CheckGoal(LevelSpec spec, Story story, int start)
     {
         switch (type)
         {
             case CustomGoalType.Event:
             {
-                for (int i = start; i < spec.frames; i++)
-                {
-                    if (Solver.Has(story, i, eventType, source, target))
-                    {
-                        return i;
-                    }
-                }
-                return -1;
+                return FindEvent(story, start);
             }
             case CustomGoalType.Without:
             {
-                for (int i = 0; i < spec.frames; i++)
-                {
-                    if (Solver.Has(story, i, eventType, source, target))
-                    {
-                        return -1;
-                    }
-                }
-                return start;
+                return FindEvent(story, 0) == -1 ? start : -1;
             }
             case CustomGoalType.Any:
             {

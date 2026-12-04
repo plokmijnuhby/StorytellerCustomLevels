@@ -1,4 +1,5 @@
 ﻿using Il2CppInterop.Runtime;
+using Il2CppSystem.Dynamic.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,18 @@ internal class LevelUtils
     static LevelSpec curlevel;
     public static Dictionary<LevelID, Dictionary<string, Goal>> goalInfos = [];
     public static readonly Dictionary<LevelID, string> filePaths = [];
+    static Il2CppSystem.Object GetEnum(Il2CppSystem.Type type, string name)
+    {
+        try
+        {
+            return Il2CppSystem.Enum.Parse(type, name);
+        }
+        catch (Exception e)
+        {
+            Plugin.logger.LogError(e);
+            throw new InvalidOperationException($"{name} was not a valid value");
+        }
+    }
     static T GetEnum<T>(string name) where T : struct
     {
         if (Enum.TryParse(name, true, out T result))
@@ -25,7 +38,7 @@ internal class LevelUtils
         }
         else
         {
-            throw new InvalidOperationException($"Argument {name} was not a valid value");
+            throw new InvalidOperationException($"{name} was not a valid value");
         }
     }
     public static string FixMusic(string id)
@@ -47,23 +60,71 @@ internal class LevelUtils
         }
         return id;
     }
-    static Goal ProcessEventGoal(string[] line, CustomGoalType type)
+
+    static Il2CppSystem.Object SetEventValue(Il2CppSystem.Object target, string[] pathParts, string value)
     {
-        var source = ActorId.None;
-        if (line.Length > 1)
+        var field = target.GetIl2CppType().GetField(pathParts[0]);
+        if (field == null)
         {
-            source = GetEnum<ActorId>(line[1]);
+            throw new InvalidOperationException($"Event data path {pathParts[0]} was invalid");
         }
-        var target = ActorId.None;
-        if (line.Length > 2)
+        var type = field.FieldType;
+        if (pathParts.Length != 1 && (type.IsEnum || type.IsPrimitive))
         {
-            target = GetEnum<ActorId>(line[2]);
+            throw new InvalidOperationException($"Event data path {pathParts[1]} was invalid");
         }
-        return new Goal(type)
+        if (type.IsEnum)
         {
-            eventType = GetEnum<ET>(line[0]),
-            source = source,
-            target = target
+            field.SetValue(target, GetEnum(type, value));
+        }
+        else if (type.IsPrimitive)
+        {
+            field.SetValue(target, Il2CppSystem.Convert.ChangeType(value, type));
+        }
+        else
+        {
+            var newTarget = SetEventValue(field.GetValue(target), pathParts[1..], value);
+            field.SetValue(target, newTarget);
+        }
+        return target;
+    }
+    static Goal ProcessEventGoal(string[] line, CustomGoalType goalType)
+    {
+        var storyEvent = new Event()
+        {
+            type = GetEnum<ET>(line[0])
+        };
+        line = line[1..];
+        if (line.Length >= 1 && line[0].LastIndexOf('=') == -1)
+        {
+            storyEvent.source = GetEnum<ActorId>(line[0]);
+            line = line[1..];
+            if (line.Length >= 1 && line[0].LastIndexOf('=') == -1)
+            {
+                storyEvent.target = GetEnum<ActorId>(line[0]);
+                line = line[1..];
+            }
+        }
+        foreach (string eventSpec in line)
+        {
+            string[] pathAndValue = eventSpec.Split('=');
+            // Check for `value`, `path=path=value`, `=value` and `path=`
+            if (pathAndValue.Length != 2 || pathAndValue.Contains(""))
+            {
+                throw new InvalidOperationException("Event data was not in the form `path.to.field=value`");
+            }
+            string path = pathAndValue[0];
+            string value = pathAndValue[1];
+            string[] pathParts = path.Split('.');
+            if (new string[] { "type", "frame" }.Contains(path))
+            {
+                throw new InvalidOperationException($"Event data path {path} was invalid");
+            }
+            SetEventValue(storyEvent, pathParts, value);
+        }
+        return new Goal(goalType)
+        {
+            storyEvent = storyEvent
         };
     }
     static int ProcessGoal(string[] lines, int start, string oldIndent, Goal root)
@@ -202,6 +263,25 @@ internal class LevelUtils
         curlevel.goals.Clear();
         AddGoal("ERROR: " + message, GoalType.Main, false);
     }
+    static string Stringify(string path, Il2CppSystem.Object o)
+    {
+        var type = o.GetIl2CppType();
+        if (type.IsEnum || type.IsPrimitive)
+        {
+            bool isDefault = Il2CppSystem.Object.Equals(o, Il2CppSystem.Activator.CreateInstance(type));
+            return isDefault ? "" : $" {path}={o.ToString()}";
+        }
+        string res = "";
+        foreach (var field in type.GetFields())
+        {
+            string newPath = path == null ? field.Name : $"{path}.{field.Name}";
+            if (!new string[] { "type", "frame" }.Contains(newPath))
+            {
+                res += Stringify(newPath, field.GetValue(o));
+            }
+        }
+        return res;
+    }
     static void EvalGoal(LevelSpec spec, Story story, EvaluatorResult result)
     {
         if (logEvents)
@@ -210,7 +290,7 @@ internal class LevelUtils
             logger.LogMessage("Logging events:");
             foreach (var storyEvent in story.events)
             {
-                logger.LogMessage($"{storyEvent.type} {storyEvent.source} {storyEvent.target} (frame {storyEvent.frame})");
+                logger.LogMessage($"{storyEvent.type}{Stringify(null, storyEvent)} (frame {storyEvent.frame})");
             }
         }
 
