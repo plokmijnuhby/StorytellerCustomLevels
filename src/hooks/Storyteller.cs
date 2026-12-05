@@ -2,17 +2,18 @@
 
 namespace CustomLevels.hooks;
 
-[HarmonyPatch(typeof(Storyteller), nameof(Storyteller.Awake))]
-internal class Storyteller_Awake
+[HarmonyPatch(typeof(Storyteller), nameof(Storyteller.LoadSlotAsCurrent))]
+internal class Storyteller_LoadSlotAsCurrent
 {
-    // This function is only ever called once, when the game first loads.
     static void Postfix()
     {
-        var game = Storyteller.game;
+        var savegame = Storyteller.game.savegame;
         // Prevent displaying certain tutorial text
-        game.savegame.seenStamps = true;
+        savegame.seenStamps = true;
         // Prevent a check which crashes if there are too few levels in the game
-        game.savegame.indexUnlocked = true;
+        savegame.indexUnlocked = true;
+        // Just unlock the epilogue for player convenience
+        savegame.seenEpilogue = true;
     }
 }
 
