@@ -13,7 +13,7 @@ internal class LevelUtils
 
     static int currentSubgoals = 0;
     static int currentDevilGoals = 0;
-    public static Dictionary<LevelID, (LevelID, bool)> musicSources = [];
+    public static Dictionary<LevelID, LevelID> musicSources = [];
 
     static LevelSpec curlevel;
     public static Dictionary<LevelID, Dictionary<string, Goal>> goalInfos = [];
@@ -45,10 +45,15 @@ internal class LevelUtils
     {
         if (id.StartsWith("music_"))
         {
+            bool isDevil = id.EndsWith("_devil");
+            if (isDevil)
+            {
+                id = id[..^"_devil".Length];
+            }
             bool isLevel = Enum.TryParse(id["music_".Length..], true, out LevelID levelID);
             if (isLevel)
             {
-                var (newLevelID, isDevil) = musicSources[levelID];
+                LevelID newLevelID = musicSources[levelID];
                 if (newLevelID == LevelID.Invalid) { return null; }
                 string result = "music_" + newLevelID.ToString().ToLowerInvariant();
                 if (isDevil)
@@ -250,7 +255,7 @@ internal class LevelUtils
                 SetWitchStartsHot();
                 return start;
             case "Music":
-                musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
+                musicSources[curlevel.id] = GetEnum<LevelID>(line[1]);
                 return start;
             default:
                 throw new InvalidOperationException("Unknown command: " + line[0]);
