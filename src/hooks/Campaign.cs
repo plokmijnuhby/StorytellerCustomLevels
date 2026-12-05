@@ -98,6 +98,7 @@ internal class Campaign_LoadCampaign
                 LevelUtils.filePaths[levelId] = file;
                 LevelUtils.goalInfos[levelId] = [];
                 LevelUtils.musicSources[levelId] = default;
+                LevelUtils.devilMusicSources[levelId] = default;
                 LevelUtils.LoadLevel(levelId, file);
                 string name = SplitWhitespace(file, true).Last();
                 Campaign.AddLevel(name.Replace('_', ' '), (LevelID)levelId++);
