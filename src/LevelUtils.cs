@@ -14,6 +14,7 @@ internal class LevelUtils
     static int currentSubgoals = 0;
     static int currentDevilGoals = 0;
     public static Dictionary<LevelID, (LevelID, bool)> musicSources = [];
+    public static Dictionary<LevelID, (LevelID, bool)> devilMusicSources = [];
 
     static LevelSpec curlevel;
     public static Dictionary<LevelID, Dictionary<string, Goal>> goalInfos = [];
@@ -45,10 +46,22 @@ internal class LevelUtils
     {
         if (id.StartsWith("music_"))
         {
-            bool isLevel = Enum.TryParse(id["music_".Length..], true, out LevelID levelID);
+            bool isLevel;
+            LevelID levelID;
+            Dictionary<LevelID, (LevelID, bool)> sources;
+            if (id.EndsWith("_devil"))
+            {
+                isLevel = Enum.TryParse(id["music_".Length..^"_devil".Length], true, out levelID);
+                sources = devilMusicSources;
+            }
+            else
+            {
+                isLevel = Enum.TryParse(id["music_".Length..], true, out levelID);
+                sources = musicSources;
+            }
             if (isLevel)
             {
-                var (newLevelID, isDevil) = musicSources[levelID];
+                var (newLevelID, isDevil) = sources[levelID];
                 if (newLevelID == LevelID.Invalid) { return null; }
                 string result = "music_" + newLevelID.ToString().ToLowerInvariant();
                 if (isDevil)
@@ -250,6 +263,9 @@ internal class LevelUtils
                 SetWitchStartsHot();
                 return start;
             case "Music":
+                musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
+                return start;
+            case "DevilMusic":
                 musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
                 return start;
             default:
