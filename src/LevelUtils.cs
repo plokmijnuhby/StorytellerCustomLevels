@@ -275,7 +275,7 @@ internal class LevelUtils
         foreach (var field in type.GetFields())
         {
             string newPath = path == null ? field.Name : $"{path}.{field.Name}";
-            if (!new string[] { "type", "frame" }.Contains(newPath))
+            if (!new string[] { "type", "frame", "source", "target" }.Contains(newPath))
             {
                 res += Stringify(newPath, field.GetValue(o));
             }
@@ -290,7 +290,8 @@ internal class LevelUtils
             logger.LogMessage("Logging events:");
             foreach (var storyEvent in story.events)
             {
-                logger.LogMessage($"{storyEvent.type}{Stringify(null, storyEvent)} (frame {storyEvent.frame})");
+                logger.LogMessage($"{storyEvent.type} {storyEvent.source} {storyEvent.target}"
+                    + $"{Stringify(null, storyEvent)} (frame {storyEvent.frame})");
             }
         }
 
