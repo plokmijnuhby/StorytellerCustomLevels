@@ -266,7 +266,7 @@ internal class LevelUtils
                 musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
                 return start;
             case "DevilMusic":
-                musicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
+                devilMusicSources[curlevel.id] = (GetEnum<LevelID>(line[1]), line.Length > 2 && line[2] == "Devil");
                 return start;
             default:
                 throw new InvalidOperationException("Unknown command: " + line[0]);
