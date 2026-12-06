@@ -324,15 +324,15 @@ internal class LevelUtils
         logEvents = false;
         try
         {
-            foreach(var line in File.ReadLines("./custom_levels/config.txt"))
+            foreach(var line in File.ReadLines("./custom_levels/debug_logging"))
             {
                 switch (line.TrimEnd())
                 {
-                    case "LogEvents":
+                    case "Events":
                         logEvents = true;
                         break;
                     default:
-                        Plugin.logger.LogError($"Unknown config {line.TrimEnd()}");
+                        Plugin.logger.LogError($"Unknown log type {line.TrimEnd()}");
                         break;
                 }
             }
