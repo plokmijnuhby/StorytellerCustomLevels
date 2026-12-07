@@ -34,6 +34,7 @@ class Storyteller_GoToPage
         {
             return true;
         }
+        __instance.savegame.isDevilFree = false;
         var target = __instance.pages[pageIndex].type;
         if (target == PageType.Empty || target == PageType.Devil)
         {
