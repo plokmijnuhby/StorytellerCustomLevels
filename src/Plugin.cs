@@ -1,4 +1,5 @@
 ﻿using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
@@ -10,10 +11,14 @@ namespace CustomLevels;
 public class Plugin : BasePlugin
 {
     public static ManualLogSource logger;
+    public static ConfigEntry<bool> event_logging;
 
     public override void Load()
     {
         logger = Log;
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly());
+        event_logging = Config.Bind(
+            "Logging", "event_logging", false, "Log events during goal evaluation"
+        );
     }
 }

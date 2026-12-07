@@ -1,5 +1,4 @@
 ﻿using Il2CppInterop.Runtime;
-using Il2CppSystem.Dynamic.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,8 +8,6 @@ namespace CustomLevels;
 
 internal class LevelUtils
 {
-    static bool logEvents = false;
-
     static int currentSubgoals = 0;
     static int currentDevilGoals = 0;
     public static Dictionary<LevelID, (LevelID, bool)> musicSources = [];
@@ -300,7 +297,7 @@ internal class LevelUtils
     }
     static void EvalGoal(LevelSpec spec, Story story, EvaluatorResult result)
     {
-        if (logEvents)
+        if (Plugin.event_logging.Value)
         {
             var logger = Plugin.logger;
             logger.LogMessage("Logging events:");
@@ -321,23 +318,6 @@ internal class LevelUtils
     }
     public static void LoadLevel(LevelID id, string file)
     {
-        logEvents = false;
-        try
-        {
-            foreach(var line in File.ReadLines("./custom_levels/debug_logging"))
-            {
-                switch (line.TrimEnd())
-                {
-                    case "Events":
-                        logEvents = true;
-                        break;
-                    default:
-                        Plugin.logger.LogError($"Unknown log type {line.TrimEnd()}");
-                        break;
-                }
-            }
-        }
-        catch (IOException) { }
         Campaign.Begin(id, LevelType.Regular, 3);
         curlevel = Campaign.curlevel;
         currentSubgoals = 0;
