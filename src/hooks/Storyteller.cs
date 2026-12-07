@@ -12,6 +12,8 @@ internal class Storyteller_LoadSlotAsCurrent
         savegame.seenStamps = true;
         // Prevent a check which crashes if there are too few levels in the game
         savegame.indexUnlocked = true;
+        // Fix devil status
+        savegame.isDevilFree &= Storyteller.game.savegameCache.totalDevilLevels != 0;
         // Just unlock the epilogue for player convenience
         savegame.seenEpilogue = true;
     }
