@@ -59,6 +59,10 @@ internal class Goal
     }
     public int CheckGoal(LevelSpec spec, Story story, int start)
     {
+        while (story.events.Length > start && story.events[start].frame < 0)
+        {
+            start++;
+        }
         switch (type)
         {
             case CustomGoalType.Event:
