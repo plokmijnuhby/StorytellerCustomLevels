@@ -1,0 +1,12 @@
+Frames 6
+Music EveryoneHeartbreaks
+Goal Mirror betrays Isobel
+  SEQUENCE
+    MirrorAccepts target=Ligeia
+    MirrorRejects target=Ligeia
+Setting MagicMirror
+Setting Poison
+Setting Study
+Setting Revive
+Actor Eleonora
+Actor Ligeia

@@ -1,0 +1,25 @@
+Frames 5
+Music Stockholm
+Goal Kidnapped is Last Alive
+    ANY
+        ALL
+            WITHOUT DiedBy Dwarfo
+            DiedBy Dwarfhatey
+            DiedBy Dwarfa
+            Imprisons None Dwarfo
+        ALL
+            WITHOUT DiedBy Dwarfa
+            DiedBy Dwarfhatey
+            DiedBy Dwarfo
+            Imprisons None Dwarfa
+        ALL
+            WITHOUT DiedBy Dwarfhatey
+            DiedBy Dwarfa
+            DiedBy Dwarfo
+            Imprisons None Dwarfhatey
+Setting Fight
+Setting Dungeon
+Setting Cliff
+Actor Dwarfa
+Actor Dwarfo
+Actor Dwarfhatey

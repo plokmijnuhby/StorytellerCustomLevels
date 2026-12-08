@@ -1,11 +1,10 @@
 Frames 6
 Music OthelloLigeia
-Goal Murder of Jealousy
+Goal A Murder
     Murders Ligeia None
-Subgoal but everyone meets their demise
-    Died Edgar
-    Died Eleonora
-    Died Ligeia
+Subgoal ...of a married couple
+    Murders None Edgar
+    Murders target=Eleonora
 Setting Marriage
 Setting Poison
 Setting Study

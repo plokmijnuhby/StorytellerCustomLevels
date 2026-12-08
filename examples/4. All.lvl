@@ -1,0 +1,16 @@
+Frames 6
+Music Crown_Usurpers
+Goal Usurps the throne From the Baron
+    ANY
+        ALL
+            TakesCrownFrom Baron
+            TakesCrownFrom Queen
+        ALL
+            TakesCrownFrom Baron
+            TakesCrownFrom Knight
+Setting Dungeon
+Setting Throne
+Setting Execution
+Actor Baron
+Actor Queen
+Actor Knight
