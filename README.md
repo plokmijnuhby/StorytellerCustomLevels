@@ -10,7 +10,7 @@ This is a mod for the game Storyteller, to add the ability to load custom levels
 ## Making levels
 While creating levels, it is strongly recommended to set event_logging to true in the CustomLevels.cfg file.
 
-The level format consists of a series of commands. While creating leveTo explain the format, here's a sample level - you might recognise it:
+The level format consists of a series of commands. To explain the format, here's a sample level - you might recognise it:
 ```
 Frames 6
 Music OthelloLigeia
