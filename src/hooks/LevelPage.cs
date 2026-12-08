@@ -12,8 +12,28 @@ internal class LevelPage_SimulateStory
     // does... something involving a cutscene I don't fully understand.
     // Anyway, the important thing is, if the first chapter has less than two
     // levels, this check crashes. The simplest fix is to just add a new chapter.
+    // We also use this function to log events (if relevant).
 
-    static void Prefix(LevelPage __instance)
+    static string Stringify(string path, Il2CppSystem.Object o)
+    {
+        var type = o.GetIl2CppType();
+        if (type.IsEnum || type.IsPrimitive)
+        {
+            bool isDefault = Il2CppSystem.Object.Equals(o, Il2CppSystem.Activator.CreateInstance(type));
+            return isDefault ? "" : $" {path}={o.ToString()}";
+        }
+        string res = "";
+        foreach (var field in type.GetFields())
+        {
+            string newPath = path == null ? field.Name : $"{path}.{field.Name}";
+            if (!new string[] { "type", "frame", "source", "target" }.Contains(newPath))
+            {
+                res += Stringify(newPath, field.GetValue(o));
+            }
+        }
+        return res;
+    }
+    static void Prefix()
     {
         var chapter = new Chapter()
         {
@@ -23,9 +43,20 @@ internal class LevelPage_SimulateStory
         chapter.levels.Add(new ChapterLevelEntry());
         Campaign.chapters.Insert(0, chapter);
     }
-    static void Finalizer()
+    static void Postfix(LevelPage __instance)
     {
         Campaign.chapters.RemoveAt(0);
+
+        if (Plugin.event_logging.Value && __instance.state.previousStory.events.Length != 0)
+        {
+            var logger = Plugin.logger;
+            logger.LogMessage("Logging events:");
+            foreach (var storyEvent in __instance.state.story.events)
+            {
+                logger.LogMessage($"{storyEvent.type} {storyEvent.source} {storyEvent.target}"
+                    + $"{Stringify(null, storyEvent)} (frame {storyEvent.frame})");
+            }
+        }
     }
 }
 

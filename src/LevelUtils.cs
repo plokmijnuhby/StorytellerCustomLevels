@@ -276,38 +276,8 @@ internal class LevelUtils
         curlevel.goals.Clear();
         AddGoal("ERROR: " + message, GoalType.Main, false);
     }
-    static string Stringify(string path, Il2CppSystem.Object o)
-    {
-        var type = o.GetIl2CppType();
-        if (type.IsEnum || type.IsPrimitive)
-        {
-            bool isDefault = Il2CppSystem.Object.Equals(o, Il2CppSystem.Activator.CreateInstance(type));
-            return isDefault ? "" : $" {path}={o.ToString()}";
-        }
-        string res = "";
-        foreach (var field in type.GetFields())
-        {
-            string newPath = path == null ? field.Name : $"{path}.{field.Name}";
-            if (!new string[] { "type", "frame", "source", "target" }.Contains(newPath))
-            {
-                res += Stringify(newPath, field.GetValue(o));
-            }
-        }
-        return res;
-    }
     static void EvalGoal(LevelSpec spec, Story story, EvaluatorResult result)
     {
-        if (Plugin.event_logging.Value)
-        {
-            var logger = Plugin.logger;
-            logger.LogMessage("Logging events:");
-            foreach (var storyEvent in story.events)
-            {
-                logger.LogMessage($"{storyEvent.type} {storyEvent.source} {storyEvent.target}"
-                    + $"{Stringify(null, storyEvent)} (frame {storyEvent.frame})");
-            }
-        }
-
         foreach (var (goalId, goal) in goalInfos[spec.id])
         {
             if (goal.CheckGoal(spec, story, 0) != -1)
