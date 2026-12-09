@@ -156,7 +156,7 @@ internal class LevelUtils
             {
                 return i - 1;
             }
-            string[] lineParts = line[indent.Length..].Split();
+            string[] lineParts = line.TrimEnd()[indent.Length..].Split();
 
             CustomGoalType type = CustomGoalType.Invalid;
             Goal goal = null;
