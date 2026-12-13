@@ -106,30 +106,6 @@ internal class Campaign_LoadCampaign
             Campaign.EndChapter();
         }
 
-        /*
-        var newSolutions = Storyteller.game.savegame.solutions;
-        var oldSolutions = newSolutions.ToArray();
-        newSolutions.Clear();
-        foreach (var solution in oldSolutions)
-        {
-            if (solution.levelId != id)
-            {
-                newSolutions.Add(solution);
-            }
-        }
-        foreach (var ((file, goal), layout) in solutions)
-        {
-            if (file == filePaths[id])
-            {
-                newSolutions.Add(new GoalSolution
-                {
-                    goalId = goal,
-                    levelId = id,
-                    layout = layout
-                });
-            }
-        }*/
-
         // TODO: Add stamps here?
         // TODO: Meta/stamp/story achievements?
 
