@@ -74,7 +74,7 @@ animation data, which should have the following format:
 All values except for the two IDs should be floating point, and may be negative if relevant. The meaning of the values is as follows:
 - `<animID>` should be the name of the animation. When the mod loads, a file `custom_levels/<animID>.png` is read and associated with the animation.
 - `<rectX> <rectY> <width> <height>` should be given in pixels, and determine what part of the png file corresponds to that frame.
-- `<pivotX> <pivotY>` are multiplied by the image size to determines where the centre of the image is. Normally the correct values are somewhere between 0.0 and 0.5.
+- `<pivotX> <pivotY>` are multiplied by the image size to determine where the centre of the image is. Normally the correct values are somewhere between 0.0 and 0.5.
 - `<detailID>` gives the name of a detail. Details indicate where to add extra things like the crown to the sprite. Sprites can specify the following details:
    `crown`, `balloon_front`, `balloon_back`, `emanata_anchor_front`, `emanata_anchor_top`, `pupil_regular`, `eye`
 - `<transX> <transY>` gives the centre of the detail. Like the pivot coordinates, they are multiplied by the image size.
