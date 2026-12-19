@@ -57,6 +57,8 @@ To see possible values for the arguments, you will probably need to consult [the
 
 Each subfolder in the `custom_levels` folder will be turned into a chapter. If there are no subfolders, then the `custom_levels` folder itself will become a chapter, and levels can be placed in the chapter directly. 
 
+## Custom animations
+
 Some of the available actors, settings and levels do not appear in the main game, and thus may have missing assets.
 Even if you avoid these, some sets of interactions may not work quite correctly. For these scenarios, there is a
 way to add in or replace assets. First, create a file in the `custom_levels` root called `animations.txt` with the
