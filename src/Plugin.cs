@@ -12,6 +12,7 @@ public class Plugin : BasePlugin
 {
     public static ManualLogSource logger;
     public static ConfigEntry<bool> event_logging;
+    public static ConfigEntry<bool> anim_logging;
 
     public override void Load()
     {
@@ -19,6 +20,9 @@ public class Plugin : BasePlugin
         Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly());
         event_logging = Config.Bind(
             "Logging", "event_logging", false, "Log events during goal evaluation"
+        );
+        anim_logging = Config.Bind(
+            "Logging", "anim_logging", false, "Log animations"
         );
     }
 }

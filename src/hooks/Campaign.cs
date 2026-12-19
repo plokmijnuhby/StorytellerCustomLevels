@@ -9,6 +9,7 @@ namespace CustomLevels.hooks;
 [HarmonyPatch(typeof(Campaign), nameof(Campaign.LoadCampaign))]
 internal class Campaign_LoadCampaign
 {
+
     public static string[] SplitWhitespace(string x, bool extension = false)
     {
         string name;
@@ -101,10 +102,12 @@ internal class Campaign_LoadCampaign
                 LevelUtils.devilMusicSources[levelId] = default;
                 LevelUtils.LoadLevel(levelId, file);
                 string name = SplitWhitespace(file, true).Last();
-                Campaign.AddLevel(name.Replace('_', ' '), (LevelID)levelId++);
+                Campaign.AddLevel(name.Replace('_', ' '), levelId++);
             }
             Campaign.EndChapter();
         }
+
+        AnimationUtils.LoadAnimations();
 
         // TODO: Add stamps here?
         // TODO: Meta/stamp/story achievements?

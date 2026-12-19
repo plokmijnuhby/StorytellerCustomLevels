@@ -56,3 +56,27 @@ There are four commands that can affect the way goals are checked - `SEQUENCE`, 
 To see possible values for the arguments, you will probably need to consult [the enums directory](./enums). This gives possible values for actor, event, level, and setting names. Some of these names are quite different to the name the game actually displays.
 
 Each subfolder in the `custom_levels` folder will be turned into a chapter. If there are no subfolders, then the `custom_levels` folder itself will become a chapter, and levels can be placed in the chapter directly. 
+
+Some of the available actors, settings and levels do not appear in the main game, and thus may have missing assets.
+Even if you avoid these, some sets of interactions may not work quite correctly. For these scenarios, there is a
+way to add in or replace assets. First, create a file in the `custom_levels` root called `animations.txt` with the
+animation data, which should have the following format:
+
+```
+<animID>
+    <rectX> <rectY> <width> <height> <pivotX> <pivotY>
+        <detailID> <transX> <transY> <scaleX> <scaleY> <rotDeg>
+        <... more details ...>
+    <... more frames ...>
+<... more anims ...>
+```
+
+All values except for the two IDs should be floating point, and may be negative if relevant. The meaning of the values is as follows:
+- `<animID>` should be the name of the animation. When the mod loads, a file `custom_levels/<animID>.png` is read and associated with the animation.
+- `<rectX> <rectY> <width> <height>` should be given in pixels, and determine what part of the png file corresponds to that frame.
+- `<pivotX> <pivotY>` are multiplied by the image size to determines where the centre of the image is. Normally the correct values are somewhere between 0.0 and 0.5.
+- `<detailID>` gives the name of a detail. Details indicate where to add extra things like the crown to the sprite. Sprites can specify the following details:
+   `crown`, `balloon_front`, `balloon_back`, `emanata_anchor_front`, `emanata_anchor_top`, `pupil_regular`, `eye`
+- `<transX> <transY>` gives the centre of the detail. Like the pivot coordinates, they are multiplied by the image size.
+- `<scaleX> <scaleY>` gives the size of the detail. These are normally both 1.0.
+- `<rotDeg>` gives the angle of the detail in degrees.
