@@ -1,14 +1,16 @@
 ﻿using HarmonyLib;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 
 namespace CustomLevels.hooks;
 
 [HarmonyPatch(typeof(Campaign), nameof(Campaign.LoadCampaign))]
 internal class Campaign_LoadCampaign
 {
+    static string[] lastChapters = [];
+    static Dictionary<string, (DateTime, Chapter)> chapterPaths = [];
 
     public static string[] SplitWhitespace(string x, bool extension = false)
     {
@@ -51,18 +53,36 @@ internal class Campaign_LoadCampaign
         }
         return res;
     }
+    static void LoadChapter(string path, int id)
+    {
+        var files = Directory.GetFiles(path, "*.lvl");
+        files.Sort(Compare);
+        if (files.Length > 9)
+        {
+            files = files[0..9];
+        }
+
+        var chapter_name = SplitWhitespace(path)[^1];
+        Campaign.BeginChapter(
+            $"chapter_{id}",
+            chapter_name,
+            "illustration_marco",
+            "CHAPTER_LOCKED",
+            chapter_name
+        );
+        var levelId = (LevelID)(id * 9 + 1);
+        foreach (string file in files)
+        {
+            LevelUtils.LoadLevel(levelId, file);
+            string name = SplitWhitespace(file, true)[^1];
+            Campaign.AddLevel(name.Replace('_', ' '), levelId++);
+        }
+        chapterPaths[path] = (Directory.GetLastWriteTimeUtc(path), Campaign.curChapter);
+        Campaign.EndChapter();
+    }
     static bool Prefix()
     {
-        Campaign.levels = new();
-        Campaign.levelSpecs.Clear();
-        Campaign.chapters = new();
-        Campaign.platformAchievements.Clear();
-        Campaign.stamps.Clear();
-        Campaign.goalDescriptions.Clear();
-
-        // Dummy level, used as a placeholder by other hooks
-        Campaign.Begin(LevelID.Invalid, LevelType.Playground, 3);
-        Campaign.End();
+        Campaign.chapters.Clear();
 
         Directory.CreateDirectory("./custom_levels");
         var chapters = Directory.GetDirectories("./custom_levels");
@@ -75,36 +95,43 @@ internal class Campaign_LoadCampaign
         {
             chapters = chapters[0..21];
         }
-        for (int chapterId = 0; chapterId < chapters.Length; chapterId++)
-        {
-            var chapter = chapters[chapterId];
-            var files = Directory.GetFiles(chapter, "*.lvl");
-            files.Sort(Compare);
-            if (files.Length > 9)
-            {
-                files = files[0..9];
-            }
 
-            var chapter_name = SplitWhitespace(chapter).Last();
-            Campaign.BeginChapter(
-                $"chapter_{chapterId}",
-                chapter_name,
-                "illustration_marco",
-                "CHAPTER_LOCKED",
-                chapter_name
-            );
-            var levelId = (LevelID)(chapterId * 9 + 1);
-            foreach (string file in files)
+        if (chapters != lastChapters)
+        {
+            // We reload absolutely everything.
+            // You might think it could be possible to do something more sensible here,
+            // but actually we can't because otherwise the level IDs would be wrong
+            // and everything would break.
+
+            Campaign.levels = new();
+            chapterPaths.Clear();
+
+            // Dummy level, used as a placeholder by other hooks
+            Campaign.Begin(LevelID.Invalid, LevelType.Playground, 3);
+            Campaign.End();
+
+            for (int chapterId = 0; chapterId < chapters.Length; chapterId++)
             {
-                LevelUtils.filePaths[levelId] = file;
-                LevelUtils.goalInfos[levelId] = [];
-                LevelUtils.musicSources[levelId] = default;
-                LevelUtils.devilMusicSources[levelId] = default;
-                LevelUtils.LoadLevel(levelId, file);
-                string name = SplitWhitespace(file, true).Last();
-                Campaign.AddLevel(name.Replace('_', ' '), levelId++);
+                var chapter = chapters[chapterId];
+                LoadChapter(chapter, chapterId);                
             }
-            Campaign.EndChapter();
+            lastChapters = chapters;
+        }
+        else
+        {
+            for (int chapterId = 0; chapterId < chapters.Length; chapterId++)
+            {
+                var chapter = chapters[chapterId];
+                var chapterData = chapterPaths[chapter];
+                if (Directory.GetLastWriteTimeUtc(chapter) == chapterData.Item1)
+                {
+                    Campaign.chapters.Add(chapterData.Item2);
+                }
+                else
+                {
+                    LoadChapter(chapter, chapterId);
+                }
+            }
         }
 
         AnimationUtils.LoadAnimations();

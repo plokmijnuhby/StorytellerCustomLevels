@@ -43,6 +43,12 @@ class Storyteller_GoToPage
             __instance.StartCredits();
             return false;
         }
+
+        if (target == PageType.Chapter)
+        {
+
+        }
+
         return true;
     }
 }

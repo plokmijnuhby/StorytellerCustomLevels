@@ -288,6 +288,11 @@ internal class LevelUtils
     }
     public static void LoadLevel(LevelID id, string file)
     {
+        filePaths[id] = file;
+        goalInfos[id] = [];
+        musicSources[id] = default;
+        devilMusicSources[id] = default;
+
         Campaign.Begin(id, LevelType.Regular, 3);
         curlevel = Campaign.curlevel;
         currentSubgoals = 0;
