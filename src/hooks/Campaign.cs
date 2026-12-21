@@ -1,8 +1,12 @@
 ﻿using HarmonyLib;
+using Steamworks;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using TerraFX.Interop.Windows;
+using UnityEngine;
+using static Il2CppSystem.Globalization.CultureInfo;
 
 namespace CustomLevels.hooks;
 
@@ -63,13 +67,35 @@ internal class Campaign_LoadCampaign
         }
 
         var chapter_name = SplitWhitespace(path)[^1];
+
+        byte[] illustration_data = null;
+        FrameSpec[] illustration = null;
+        try
+        {
+            illustration_data = File.ReadAllBytes(path + "/illustration.png");
+        }
+        catch (IOException) { }
+        if (illustration_data == null)
+        {
+            illustration = ResourceLoader.animationCache["illustration_marco"];
+        }
+        else
+        {
+            Texture2D tex = new(0, 0);
+            tex.LoadImage(illustration_data, true);
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 614);
+            illustration = [new FrameSpec {sprite = sprite}];
+        }
+        ResourceLoader.animationCache[$"illustration_{id}"] = illustration;
+
         Campaign.BeginChapter(
             $"chapter_{id}",
             chapter_name,
-            "illustration_marco",
+            $"illustration_{id}",
             "CHAPTER_LOCKED",
             chapter_name
         );
+
         var levelId = (LevelID)(id * 9 + 1);
         foreach (string file in files)
         {
