@@ -1,12 +1,9 @@
 ﻿using HarmonyLib;
-using Steamworks;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using TerraFX.Interop.Windows;
 using UnityEngine;
-using static Il2CppSystem.Globalization.CultureInfo;
 
 namespace CustomLevels.hooks;
 
@@ -57,6 +54,22 @@ internal class Campaign_LoadCampaign
         }
         return res;
     }
+    static FrameSpec[] LoadImage(string filename, string defaultImage)
+    {
+        byte[] illustration_data = null;
+        try
+        {
+            illustration_data = File.ReadAllBytes(filename);
+        }
+        catch (IOException)
+        {
+            return ResourceLoader.GetAnimation(defaultImage);
+        }
+        Texture2D tex = new(0, 0);
+        tex.LoadImage(illustration_data, true);
+        var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 614);
+        return [new FrameSpec { sprite = sprite }];
+    }
     static void LoadChapter(string path, int id)
     {
         var files = Directory.GetFiles(path, "*.lvl");
@@ -68,31 +81,14 @@ internal class Campaign_LoadCampaign
 
         var chapter_name = SplitWhitespace(path)[^1];
 
-        byte[] illustration_data = null;
-        FrameSpec[] illustration = null;
-        try
-        {
-            illustration_data = File.ReadAllBytes(path + "/illustration.png");
-        }
-        catch (IOException) { }
-        if (illustration_data == null)
-        {
-            illustration = ResourceLoader.animationCache["illustration_marco"];
-        }
-        else
-        {
-            Texture2D tex = new(0, 0);
-            tex.LoadImage(illustration_data, true);
-            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 614);
-            illustration = [new FrameSpec {sprite = sprite}];
-        }
-        ResourceLoader.animationCache[$"illustration_{id}"] = illustration;
+        ResourceLoader.animationCache[$"illustration_{id}"] = LoadImage($"{path}/illustration.png", "illustration_marco");
+        ResourceLoader.animationCache[$"CHAPTER_{id}"] = LoadImage($"{path}/CHAPTER_ICON.png", "CHAPTER_LOCKED");
 
         Campaign.BeginChapter(
             $"chapter_{id}",
             chapter_name,
             $"illustration_{id}",
-            "CHAPTER_LOCKED",
+            $"CHAPTER_{id}",
             chapter_name
         );
 
