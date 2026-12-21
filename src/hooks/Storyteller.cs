@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using TerraFX.Interop.Windows;
 
 namespace CustomLevels.hooks;
 
@@ -42,11 +43,6 @@ class Storyteller_GoToPage
         {
             __instance.StartCredits();
             return false;
-        }
-
-        if (target == PageType.Chapter)
-        {
-
         }
 
         return true;
