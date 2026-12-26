@@ -57,11 +57,15 @@ To see possible values for the arguments, you will probably need to consult [the
 
 Each subfolder in the `custom_levels` folder will be turned into a chapter. If there are no subfolders, then the `custom_levels` folder itself will become a chapter, and levels can be placed in the chapter directly. 
 
+Optionally, you can add an `illustration.png` file (dimensions 818x1228) to each folder to be displayed on the chapter page,
+and a `CHAPTER_ICON.png` file (dimensions 267x267) to be displayed on the index page.
+
 ## Custom animations
 
 Some of the available actors, settings and levels do not appear in the main game, and thus may have missing assets.
 Even if you avoid these, some sets of interactions may not work quite correctly. For these scenarios, there is a
-way to add in or replace assets. First, create a file in the `custom_levels` root called `animations.txt` with the
+way to add in or replace assets. First, called `animations.txt` in either the `custom_levels` root, or in a
+chapter folder if you would like animations to be confined to a single chapter. This file should contain the
 animation data, which should have the following format:
 
 ```
@@ -74,7 +78,7 @@ animation data, which should have the following format:
 ```
 
 All values except for the two IDs should be floating point, and may be negative if relevant. The meaning of the values is as follows:
-- `<animID>` should be the name of the animation. When the mod loads, a file `custom_levels/<animID>.png` is read and associated with the animation.
+- `<animID>` should be the name of the animation. When the mod loads, a file `<animID>.png` in the same folder as `animations.txt` is read and associated with the animation.
 - `<rectX> <rectY> <width> <height>` should be given in pixels, and determine what part of the png file corresponds to that frame.
 - `<pivotX> <pivotY>` are multiplied by the image size to determine where the centre of the image is. Normally the correct values are somewhere between 0.0 and 0.5.
 - `<detailID>` gives the name of a detail. Details indicate where to add extra things like the crown to the sprite. Sprites can specify the following details:
