@@ -11,17 +11,18 @@ internal class AnimationUtils
 {
 
     public static Dictionary<string, Il2CppReferenceArray<FrameSpec>> cache = [];
+    public static Dictionary<string, Dictionary<string, Il2CppReferenceArray<FrameSpec>>> chapterCache = [];
 
     static float ParseFloat(string s)
     {
         return float.Parse(s, NumberFormatInfo.InvariantInfo);
     }
 
-    static int ParseAnim(string[] lines, int i)
+    static int ParseAnim(Dictionary<string, Il2CppReferenceArray<FrameSpec>> currentCache, string path, string[] lines, int i)
     {
         Texture2D tex = new(0, 0);
         string id = lines[i++];
-        tex.LoadImage(File.ReadAllBytes($"./custom_levels/{id}.png"), true);
+        tex.LoadImage(File.ReadAllBytes($"{path}/{id}.png"), true);
         List<FrameSpec> frames = [];
         List<FrameDetail> details = null;
         while (i < lines.Length && char.IsWhiteSpace(lines[i][0]))
@@ -63,17 +64,25 @@ internal class AnimationUtils
                 frames[^1].details = details.ToArray();
             }
         }
-        cache[id] = frames.ToArray();
+        currentCache[id] = frames.ToArray();
         return i;
     }
 
-    public static void LoadAnimations()
+    public static void LoadAnimations(string chapter, string path)
     {
-        cache.Clear();
+        Dictionary<string, Il2CppReferenceArray<FrameSpec>> currentCache = [];
+        if (chapter == null)
+        {
+            cache = currentCache;
+        }
+        else
+        {
+            chapterCache[chapter] = currentCache;
+        }
         string[] lines = [];
         try
         {
-            lines = File.ReadAllLines("./custom_levels/animations.txt");
+            lines = File.ReadAllLines($"{path}/animations.txt");
         }
         catch (IOException) { }
         try
@@ -81,19 +90,18 @@ internal class AnimationUtils
             int i = 0;
             while (i < lines.Length)
             {
-                i = ParseAnim(lines, i);
+                i = ParseAnim(currentCache, path, lines, i);
             }
         }
         catch (IOException)
         {
             Plugin.logger.LogWarning("Couldn't open a custom animation file");
-            cache.Clear();
+            currentCache.Clear();
         }
         catch (SystemException)
         {
             Plugin.logger.LogWarning("Couldn't process animations.txt");
-            cache.Clear();
+            currentCache.Clear();
         }
     }
-
 }

@@ -8,7 +8,10 @@ internal class ResourceLoader_HasAnimation
 {
     static void Postfix(string id, ref bool __result)
     {
-        __result = __result || AnimationUtils.cache.ContainsKey(id);
+        __result = __result
+            || AnimationUtils.cache.ContainsKey(id)
+            || (Storyteller.game.IsCurrentPageALevel()
+                && AnimationUtils.chapterCache[Storyteller.game.pageChapter.chapterId].ContainsKey(id));
         if (Plugin.anim_logging.Value)
         {
             if (__result)
@@ -29,6 +32,8 @@ internal class ResourceLoader_GetAnimation
 {
     static bool Prefix(string id, ref Il2CppReferenceArray<FrameSpec> __result)
     {
-        return !AnimationUtils.cache.TryGetValue(id, out __result);
+        return !(AnimationUtils.cache.TryGetValue(id, out __result)
+            || (Storyteller.game.IsCurrentPageALevel()
+                && AnimationUtils.chapterCache[Storyteller.game.pageChapter.chapterId].TryGetValue(id, out __result)));
     }
 }

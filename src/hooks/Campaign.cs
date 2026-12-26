@@ -101,12 +101,15 @@ internal class Campaign_LoadCampaign
         }
         chapterPaths[path] = (Directory.GetLastWriteTimeUtc(path), Campaign.curChapter);
         Campaign.EndChapter();
+
+        AnimationUtils.LoadAnimations($"chapter_{id}", path);
     }
     static bool Prefix()
     {
         Campaign.chapters.Clear();
-
         Directory.CreateDirectory("./custom_levels");
+        AnimationUtils.LoadAnimations(null, "./custom_levels");
+
         var chapters = Directory.GetDirectories("./custom_levels");
         chapters.Sort(Compare);
         if (chapters.Length == 0)
@@ -155,8 +158,6 @@ internal class Campaign_LoadCampaign
                 }
             }
         }
-
-        AnimationUtils.LoadAnimations();
 
         // TODO: Add stamps here?
         // TODO: Meta/stamp/story achievements?
